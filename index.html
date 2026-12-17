@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OBE Assessment Blueprint — Software Testing (Levels of Testing)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #263349;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-soft: rgba(56, 189, 248, 0.14);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .badge-ok {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    button {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover {
+      background: var(--surface-2);
+      border-color: var(--primary);
+    }
+
+    .note-banner {
+      background: var(--primary-soft);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #dbeafe;
+      margin-bottom: 24px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .kpi-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 145px 1fr 64px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .bar-track {
+      height: 12px;
+      background: #0b1220;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--border);
+    }
+
+    .bar-seg { height: 100%; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      margin-bottom: 24px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: #162033;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tbody tr.unit-row:hover { background: rgba(255, 255, 255, 0.02); }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      margin: 2px 4px 2px 0;
+    }
+
+    .pill-co1 { background: var(--primary-soft); color: var(--primary); }
+    .pill-co2 { background: var(--green-soft); color: var(--green); }
+    .pill-co3 { background: var(--amber-soft); color: var(--amber); }
+    .pill-co4 { background: var(--purple-soft); color: var(--purple); }
+    .pill-easy { background: var(--green-soft); color: var(--green); }
+    .pill-med { background: var(--amber-soft); color: var(--amber); }
+    .pill-hard { background: var(--red-soft); color: var(--red); }
+
+    .split-item {
+      margin-bottom: 6px;
+    }
+    .split-item:last-child { margin-bottom: 0; }
+
+    .unit-focus {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 16px;
+    }
+
+    .risk-item {
+      border-left: 4px solid var(--amber);
+      background: rgba(251, 191, 36, 0.06);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+    }
+    .risk-item.high {
+      border-left-color: var(--red);
+      background: rgba(248, 113, 113, 0.07);
+    }
+    .risk-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .checklist-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .checklist-item:hover {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.04);
+    }
+    .checklist-item input {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+    .checklist-item.checked {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: rgba(52, 211, 153, 0.06);
+    }
+
+    @media print {
+      body { background: #fff; color: #000; }
+      .card, .table-wrap { background: #fff; border-color: #ccc; }
+      th { background: #f1f5f9; color: #111; }
+      .header-actions button, .filters select { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="eyebrow">Outcome-Based Education (OBE) • End-Semester Assessment Blueprint</div>
+        <h1>Software Testing — Levels of Testing (100 Marks)</h1>
+        <p class="subtitle">Prepared for Controller of Examinations &amp; Course Coordinator • CO1–CO4 Bloom's Alignment</p>
+      </div>
+      <div class="header-actions">
+        <span class="badge-ok">✓ 100 / 100 Marks Verified • 0 Variance</span>
+        <button onclick="exportJson()">Export JSON</button>
+        <button onclick="window.print()">Print Blueprint</button>
+      </div>
+    </header>
+
+    <div class="note-banner">
+      <strong>Blueprint Alignment Note:</strong> Preserves the workbook's approved unit weightages (<code>20 + 20 + 25 + 20 + 15 = 100</code>) and CO distribution (<code>CO1: 22%</code>, <code>CO2: 31%</code>, <code>CO3: 25%</code>, <code>CO4: 22%</code>), mapped to <strong>Software Testing — Levels of Testing</strong> across a unified 100-mark End-Semester Assessment.
+    </div>
+
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Total Approved Marks</div>
+        <div class="kpi-value">100 <span style="font-size:15px;color:var(--muted);font-weight:500;">/ 5 Units</span></div>
+        <div class="kpi-sub">29 total questions • 0 unit variance</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">CO Coverage (CO1–CO4)</div>
+        <div class="kpi-value">47% <span style="font-size:15px;color:var(--muted);font-weight:500;">Higher-Order</span></div>
+        <div class="kpi-sub">CO1: 22m • CO2: 31m • CO3: 25m • CO4: 22m</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Question Type Mix</div>
+        <div class="kpi-value">70% <span style="font-size:15px;color:var(--muted);font-weight:500;">Problem &amp; Case</span></div>
+        <div class="kpi-sub">MCQ: 8m • Short Ans: 22m • Analytical: 38m • Design: 32m</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Difficulty Calibration</div>
+        <div class="kpi-value">18 / 55 / 27</div>
+        <div class="kpi-sub">18% Easy • 55% Medium • 27% Hard</div>
+      </div>
+    </section>
+
+    <section class="charts-grid">
+      <div class="card">
+        <h2>Unit-Wise Marks &amp; CO Allocation</h2>
+        <div id="unitChart"></div>
+        <div class="legend">
+          <span class="legend-item"><span class="dot" style="background:var(--primary)"></span>CO1 (Understand)</span>
+          <span class="legend-item"><span class="dot" style="background:var(--green)"></span>CO2 (Apply)</span>
+          <span class="legend-item"><span class="dot" style="background:var(--amber)"></span>CO3 (Analyse)</span>
+          <span class="legend-item"><span class="dot" style="background:var(--purple)"></span>CO4 (Create/Evaluate)</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Bloom's Level &amp; Difficulty Profile</h2>
+        <div id="bloomChart"></div>
+        <div class="legend">
+          <span class="legend-item"><span class="dot" style="background:var(--green)"></span>Easy (18m)</span>
+          <span class="legend-item"><span class="dot" style="background:var(--amber)"></span>Medium (55m)</span>
+          <span class="legend-item"><span class="dot" style="background:var(--red)"></span>Hard (27m)</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="filters">
+      <div class="filter-group">
+        <label style="font-size:13px;color:var(--muted);font-weight:600;">Filter Blueprint:</label>
+        <select id="coFilter" onchange="renderTable()">
+          <option value="ALL">All COs (CO1–CO4)</option>
+          <option value="CO1">CO1 — Understand (22m)</option>
+          <option value="CO2">CO2 — Apply (31m)</option>
+          <option value="CO3">CO3 — Analyse (25m)</option>
+          <option value="CO4">CO4 — Create / Evaluate (22m)</option>
+        </select>
+        <select id="typeFilter" onchange="renderTable()">
+          <option value="ALL">All Question Types</option>
+          <option value="MCQ">MCQ (8m)</option>
+          <option value="Short Answer">Short Answer (22m)</option>
+          <option value="Analytical Problem">Analytical Problem (38m)</option>
+          <option value="Design Case">Design Case (32m)</option>
+        </select>
+        <select id="diffFilter" onchange="renderTable()">
+          <option value="ALL">All Difficulties</option>
+          <option value="Easy">Easy (18m)</option>
+          <option value="Medium">Medium (55m)</option>
+          <option value="Hard">Hard (27m)</option>
+        </select>
+        <button onclick="resetFilters()">Reset</button>
+      </div>
+      <div id="filteredSummary" style="font-size:13px;color:var(--primary);font-weight:600;">Showing: 100 / 100 marks</div>
+    </section>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:60px;">Unit</th>
+            <th style="width:240px;">Topic (Levels of Testing)</th>
+            <th style="width:95px;">Approved Marks</th>
+            <th style="width:115px;">Mapped CO(s)</th>
+            <th style="width:140px;">Target Bloom's Level</th>
+            <th>Recommended Question Split (Type × Count × Marks)</th>
+            <th style="width:170px;">Difficulty Mix</th>
+          </tr>
+        </thead>
+        <tbody id="blueprintBody"></tbody>
+      </table>
+    </div>
+
+    <section class="two-col">
+      <div class="card">
+        <h2>Higher-Order Bloom's Risk Flags (Analyse / Create)</h2>
+        <div class="risk-item high">
+          <div class="risk-title">Unit 5 — Highest Risk (100% Higher-Order: 5m Analyse, 10m Create/Evaluate)</div>
+          Original workbook inputs placed 5-mark <code>Short Answer</code> items on CO3 (Q17) and CO4 (Q19). Recall prompts (e.g., <em>"Define regression testing"</em>) under-test these COs. <strong>Mitigation:</strong> Enforced <code>Analytical Problem</code> (DDP/defect leakage) and <code>Design Case</code> (test pyramid &amp; regression strategy).
+        </div>
+        <div class="risk-item high">
+          <div class="risk-title">Unit 3 — High Risk (80% Analyse: 20 / 25 marks)</div>
+          Original inputs included a 5-mark <code>Short Answer</code> for CO3 (Q11). Descriptive prompts (<em>"Explain types of system testing"</em>) only test CO1. <strong>Mitigation:</strong> Replaced with <code>Analytical Problem</code> and <code>Design Case</code> questions anchored on failure logs and load/stress bottlenecks.
+        </div>
+        <div class="risk-item">
+          <div class="risk-title">Unit 4 — Moderate Risk (60% Create/Evaluate: 12 / 20 marks)</div>
+          Prompts asking to <em>"Differentiate Alpha and Beta testing"</em> fail CO4's cognitive bar. <strong>Mitigation:</strong> All 12 CO4 marks are locked to <code>Design Case</code> tasks requiring UAT plan creation and Go/No-Go release evaluation.
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h2 style="margin:0;">Moderator Checklist</h2>
+          <span id="checkProgress" style="font-size:12.5px;color:var(--green);font-weight:700;">0 / 4 Verified</span>
+        </div>
+        <div id="checklistContainer"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const BLUEPRINT = [
+      {
+        unit: 1,
+        topic: "Foundations of Testing Levels & Unit Testing",
+        focus: "V-Model mapping, unit scope, drivers, stubs, mocking & isolation",
+        approvedMarks: 20,
+        cos: [
+          { co: "CO1", marks: 14, bloom: "Understand" },
+          { co: "CO2", marks: 6, bloom: "Apply" }
+        ],
+        items: [
+          { type: "MCQ", count: 4, marksEach: 1, total: 4, co: "CO1", bloom: "Understand", diff: "Easy", detail: "V-model test level mapping, stub vs. driver purpose" },
+          { type: "Short Answer", count: 3, marksEach: 2, total: 6, co: "CO1", bloom: "Understand", diff: "Easy", detail: "Unit test entry/exit criteria & isolation principles" },
+          { type: "Short Answer", count: 2, marksEach: 2, total: 4, co: "CO1", bloom: "Understand", diff: "Medium", detail: "White-box unit scope vs. integration boundaries" },
+          { type: "Analytical Problem", count: 1, marksEach: 6, total: 6, co: "CO2", bloom: "Apply", diff: "Medium", detail: "Design unit test cases with stubs & drivers for a module" }
+        ]
+      },
+      {
+        unit: 2,
+        topic: "Integration Testing Strategies",
+        focus: "Big-Bang, Top-Down, Bottom-Up, Sandwich/Hybrid, interface & API fault isolation",
+        approvedMarks: 20,
+        cos: [
+          { co: "CO1", marks: 8, bloom: "Understand" },
+          { co: "CO2", marks: 12, bloom: "Apply" }
+        ],
+        items: [
+          { type: "MCQ", count: 4, marksEach: 1, total: 4, co: "CO1", bloom: "Understand", diff: "Easy", detail: "Incremental vs. Big-Bang integration concepts" },
+          { type: "Short Answer", count: 2, marksEach: 2, total: 4, co: "CO1", bloom: "Understand", diff: "Easy", detail: "Compare Top-Down vs. Bottom-Up stub/driver overhead" },
+          { type: "Analytical Problem", count: 2, marksEach: 6, total: 12, co: "CO2", bloom: "Apply", diff: "Medium", detail: "Construct Top-Down/Bottom-Up sequences & count stubs/drivers for call graph" }
+        ]
+      },
+      {
+        unit: 3,
+        topic: "System Testing & End-to-End Validation",
+        focus: "Functional vs. non-functional system testing: load, stress, security, recovery, compatibility",
+        approvedMarks: 25,
+        cos: [
+          { co: "CO2", marks: 5, bloom: "Apply" },
+          { co: "CO3", marks: 20, bloom: "Analyse" }
+        ],
+        items: [
+          { type: "Short Answer", count: 1, marksEach: 5, total: 5, co: "CO2", bloom: "Apply", diff: "Medium", detail: "Derive system-level test scenarios from SRS requirements" },
+          { type: "Analytical Problem", count: 2, marksEach: 5, total: 10, co: "CO3", bloom: "Analyse", diff: "Medium", detail: "Analyse defect leakage from integration to system test & diagnose load metrics" },
+          { type: "Design Case", count: 1, marksEach: 10, total: 10, co: "CO3", bloom: "Analyse", diff: "Hard", detail: "Root-cause analysis & end-to-end system test suite trade-offs under SLA constraints" }
+        ]
+      },
+      {
+        unit: 4,
+        topic: "Acceptance Testing & Release Readiness",
+        focus: "Alpha, Beta, UAT, operational/contract acceptance, entry/exit criteria, Go/No-Go",
+        approvedMarks: 20,
+        cos: [
+          { co: "CO2", marks: 8, bloom: "Apply" },
+          { co: "CO4", marks: 12, bloom: "Create / Evaluate" }
+        ],
+        items: [
+          { type: "Short Answer", count: 1, marksEach: 3, total: 3, co: "CO2", bloom: "Apply", diff: "Medium", detail: "Apply UAT acceptance criteria to a business workflow" },
+          { type: "Analytical Problem", count: 1, marksEach: 5, total: 5, co: "CO2", bloom: "Apply", diff: "Medium", detail: "Triage & classify UAT blockers vs. system-level defects" },
+          { type: "Design Case", count: 1, marksEach: 7, total: 7, co: "CO4", bloom: "Create / Evaluate", diff: "Hard", detail: "Design an end-to-end UAT & Alpha/Beta rollout plan with exit gates" },
+          { type: "Design Case", count: 1, marksEach: 5, total: 5, co: "CO4", bloom: "Create / Evaluate", diff: "Hard", detail: "Evaluate release readiness & justify Go/No-Go decision from UAT metrics" }
+        ]
+      },
+      {
+        unit: 5,
+        topic: "Regression Testing, Cross-Level Traceability & Test Strategy",
+        focus: "Re-testing vs. regression across levels, test pyramid, DDP & defect containment",
+        approvedMarks: 15,
+        cos: [
+          { co: "CO3", marks: 5, bloom: "Analyse" },
+          { co: "CO4", marks: 10, bloom: "Create / Evaluate" }
+        ],
+        items: [
+          { type: "Analytical Problem", count: 1, marksEach: 5, total: 5, co: "CO3", bloom: "Analyse", diff: "Medium", detail: "Calculate & analyse Defect Detection Percentage (DDP) across test levels" },
+          { type: "Design Case", count: 1, marksEach: 5, total: 5, co: "CO4", bloom: "Create / Evaluate", diff: "Medium", detail: "Evaluate a CI/CD test-pyramid allocation across unit/integration/system levels" },
+          { type: "Design Case", count: 1, marksEach: 5, total: 5, co: "CO4", bloom: "Create / Evaluate", diff: "Hard", detail: "Design a risk-based cross-level regression suite for a critical release change" }
+        ]
+      }
+    ];
+
+    const CHECKLIST_RULES = [
+      { id: "r1", title: "Strict Weightage & CO-Mark Lock", desc: "Verify unit totals equal 20 / 20 / 25 / 20 / 15 = 100 marks and CO totals match CO1=22, CO2=31, CO3=25, CO4=22." },
+      { id: "r2", title: "Verb-to-Bloom's Alignment Audit", desc: "Ban recall verbs (define, list, state, explain) on CO3 (Analyse) and CO4 (Create/Evaluate) items; require concrete scenarios or metrics." },
+      { id: "r3", title: "Topic Boundary Check (Levels of Testing)", desc: "Confirm every question explicitly targets Unit, Integration, System, Acceptance, or Cross-Level Regression testing." },
+      { id: "r4", title: "Marking Scheme & Difficulty Calibration", desc: "Attach step-wise rubrics for all Analytical Problems (38m) and Design Cases (32m) and preserve the 18% Easy / 55% Medium / 27% Hard mix." }
+    ];
+
+    const CO_COLORS = {
+      CO1: "var(--primary)",
+      CO2: "var(--green)",
+      CO3: "var(--amber)",
+      CO4: "var(--purple)"
+    };
+
+    const CO_PILL = {
+      CO1: "pill-co1",
+      CO2: "pill-co2",
+      CO3: "pill-co3",
+      CO4: "pill-co4"
+    };
+
+    const DIFF_PILL = {
+      Easy: "pill-easy",
+      Medium: "pill-med",
+      Hard: "pill-hard"
+    };
+
+    function renderCharts() {
+      const unitChart = document.getElementById("unitChart");
+      unitChart.innerHTML = BLUEPRINT.map(u => {
+        const segs = u.cos.map(c => `<div class="bar-seg" title="${c.co}: ${c.marks}m" style="width:${(c.marks / 25) * 100}%;background:${CO_COLORS[c.co]}"></div>`).join("");
+        return `
+          <div class="bar-row">
+            <span>Unit ${u.unit} (${u.approvedMarks}m)</span>
+            <div class="bar-track">${segs}</div>
+            <span style="text-align:right;color:var(--muted);">${u.approvedMarks}%</span>
+          </div>
+        `;
+      }).join("");
+
+      const coTotals = { CO1: { Easy: 0, Medium: 0, Hard: 0 }, CO2: { Easy: 0, Medium: 0, Hard: 0 }, CO3: { Easy: 0, Medium: 0, Hard: 0 }, CO4: { Easy: 0, Medium: 0, Hard: 0 } };
+      BLUEPRINT.forEach(u => u.items.forEach(i => { coTotals[i.co][i.diff] += i.total; }));
+      const coLabels = { CO1: "CO1 Understand", CO2: "CO2 Apply", CO3: "CO3 Analyse", CO4: "CO4 Create/Eval" };
+
+      document.getElementById("bloomChart").innerHTML = Object.keys(coTotals).map(co => {
+        const d = coTotals[co];
+        const sum = d.Easy + d.Medium + d.Hard;
+        return `
+          <div class="bar-row">
+            <span>${coLabels[co]}</span>
+            <div class="bar-track">
+              <div class="bar-seg" title="Easy: ${d.Easy}m" style="width:${(d.Easy / 35) * 100}%;background:var(--green)"></div>
+              <div class="bar-seg" title="Medium: ${d.Medium}m" style="width:${(d.Medium / 35) * 100}%;background:var(--amber)"></div>
+              <div class="bar-seg" title="Hard: ${d.Hard}m" style="width:${(d.Hard / 35) * 100}%;background:var(--red)"></div>
+            </div>
+            <span style="text-align:right;color:var(--muted);">${sum}m</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTable() {
+      const coF = document.getElementById("coFilter").value;
+      const typeF = document.getElementById("typeFilter").value;
+      const diffF = document.getElementById("diffFilter").value;
+
+      let shownMarks = 0;
+      let shownQuestions = 0;
+      const rowsHtml = [];
+
+      BLUEPRINT.forEach(u => {
+        const matchingItems = u.items.filter(i =>
+          (coF === "ALL" || i.co === coF) &&
+          (typeF === "ALL" || i.type === typeF) &&
+          (diffF === "ALL" || i.diff === diffF)
+        );
+        if (matchingItems.length === 0) return;
+
+        const unitFilteredMarks = matchingItems.reduce((s, i) => s + i.total, 0);
+        shownMarks += unitFilteredMarks;
+        shownQuestions += matchingItems.reduce((s, i) => s + i.count, 0);
+
+        const coMap = {};
+        const bloomSet = new Set();
+        const diffMap = { Easy: 0, Medium: 0, Hard: 0 };
+        matchingItems.forEach(i => {
+          coMap[i.co] = (coMap[i.co] || 0) + i.total;
+          bloomSet.add(i.bloom);
+          diffMap[i.diff] += i.total;
+        });
+
+        const coBadges = Object.entries(coMap).map(([co, m]) => `<span class="pill ${CO_PILL[co]}">${co} (${m}m)</span>`).join("<br>");
+        const bloomText = Array.from(bloomSet).join("<br>");
+        const splitHtml = matchingItems.map(i => `
+          <div class="split-item">
+            <strong>${i.type}</strong> × ${i.count} × ${i.marksEach}m = <strong>${i.total}m</strong>
+            <span class="pill ${CO_PILL[i.co]}">${i.co}</span>
+            <span class="pill ${DIFF_PILL[i.diff]}">${i.diff}</span>
+            <div class="unit-focus">${i.detail}</div>
+          </div>
+        `).join("");
+
+        const diffHtml = ["Easy", "Medium", "Hard"]
+          .filter(k => diffMap[k] > 0)
+          .map(k => `<div><span class="pill ${DIFF_PILL[k]}">${k}</span> ${diffMap[k]}m (${Math.round((diffMap[k] / unitFilteredMarks) * 100)}%)</div>`)
+          .join("");
+
+        rowsHtml.push(`
+          <tr class="unit-row">
+            <td><strong>Unit ${u.unit}</strong></td>
+            <td><strong>${u.topic}</strong><div class="unit-focus">${u.focus}</div></td>
+            <td><strong>${unitFilteredMarks}</strong>${unitFilteredMarks !== u.approvedMarks ? `<div class="unit-focus">of ${u.approvedMarks}m</div>` : ""}</td>
+            <td>${coBadges}</td>
+            <td>${bloomText}</td>
+            <td>${splitHtml}</td>
+            <td>${diffHtml}</td>
+          </tr>
+        `);
+      });
+
+      rowsHtml.push(`
+        <tr style="background:#162033;font-weight:700;">
+          <td>Total</td>
+          <td>All Filtered Units</td>
+          <td>${shownMarks} / 100</td>
+          <td colspan="2">${shownQuestions} Questions</td>
+          <td colspan="2">Grand Total Locked: 100 Marks (20 + 20 + 25 + 20 + 15)</td>
+        </tr>
+      `);
+
+      document.getElementById("blueprintBody").innerHTML = rowsHtml.join("");
+      document.getElementById("filteredSummary").textContent = `Showing: ${shownMarks} / 100 marks (${shownQuestions} questions)`;
+    }
+
+    function resetFilters() {
+      document.getElementById("coFilter").value = "ALL";
+      document.getElementById("typeFilter").value = "ALL";
+      document.getElementById("diffFilter").value = "ALL";
+      renderTable();
+    }
+
+    function renderChecklist() {
+      const saved = JSON.parse(localStorage.getItem("obe_checklist") || "{}");
+      const container = document.getElementById("checklistContainer");
+      container.innerHTML = CHECKLIST_RULES.map(r => {
+        const isChecked = !!saved[r.id];
+        return `
+          <label class="checklist-item ${isChecked ? "checked" : ""}" for="${r.id}">
+            <input type="checkbox" id="${r.id}" ${isChecked ? "checked" : ""} onchange="toggleRule('${r.id}')" />
+            <div>
+              <div style="font-weight:700;margin-bottom:2px;">${r.title}</div>
+              <div style="font-size:12.5px;color:var(--muted);">${r.desc}</div>
+            </div>
+          </label>
+        `;
+      }).join("");
+      const count = CHECKLIST_RULES.filter(r => saved[r.id]).length;
+      document.getElementById("checkProgress").textContent = `${count} / ${CHECKLIST_RULES.length} Verified`;
+    }
+
+    function toggleRule(id) {
+      const saved = JSON.parse(localStorage.getItem("obe_checklist") || "{}");
+      saved[id] = !saved[id];
+      localStorage.setItem("obe_checklist", JSON.stringify(saved));
+      renderChecklist();
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify({ subject: "Software Testing — Levels of Testing", totalMarks: 100, units: BLUEPRINT }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "software-testing-assessment-blueprint.json";
+      a.click();
+    }
+
+    renderCharts();
+    renderTable();
+    renderChecklist();
+  </script>
+</body>
+</html>
